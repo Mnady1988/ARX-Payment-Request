@@ -4,7 +4,7 @@
 (function () {
   const U = window.ASSL_UNITS;
   const IMG = 'offer/img/';
-  const OFFER_VER = '20261114a';
+  const OFFER_VER = '20261202a';
   const $ = id => document.getElementById(id);
   const val = id => ($(id) ? $(id).value.trim() : '');
   const FLOORS = [
@@ -66,7 +66,7 @@
     return pick.slice().sort((a, b) => (parseInt(a.t) || 0) - (parseInt(b.t) || 0));
   }
   function planCalc(r, price) {
-    const selling = Math.round(price * (1 - (r.launch || 0)) * (1 - r.dis / 100));
+    const selling = Math.round(price * (1 - r.dis / 100));
     const s = buildSchedule({ systemPrice: price, sellingPrice: selling, adminAmt: 0, schedTotal: selling, r });
     const dp = s.rows.filter(x => x.desc.startsWith('DP')).reduce((a, x) => a + x.amt, 0);
     const ins = s.rows.filter(x => x.desc.startsWith('INS'));
@@ -267,18 +267,15 @@
 
   function paymentPage(o, n) {
     const P = o.plans.slice().sort((a, b) => (b.years || 0) - (a.years || 0)); // 10, 8, 6 (right → left)
-    const launch = Math.max(...P.map(p => p.r.launch || 0));
     const pct = v => (Math.round(v * 1000) / 10) + '%';
     const row = (label, f, cls = '') => `<tr class="${cls}"><th>${label}</th>${P.map((p, i) => `<td>${f(p, i)}</td>`).join('')}</tr>`;
     const D = (k, v, w) => `<span class="dyn" data-k="${k}" dir="ltr" style="width:${w}em">${v}</span>`;
     return `<section class="op op-lea" style="background-image:url('${IMG}leather_bg.jpg')">
-      ${launch > 0 ? `<div class="pp-badge">خصم إضافي <span class="dyn" data-k="lb" dir="ltr" style="width:2.6em">${pct(launch)}</span> · <b>Launch Offer</b></div>` : ''}
       <div class="ph ph-dark"><h2>Payment Plans</h2><div class="ph-ar">سعر الوحدة <span class="dyn" data-k="price" dir="ltr" style="width:5.8em">${egp(o.price)}</span> جنيه · مبنى ${esc(o.building)} · <span class="dyn" data-k="unit" dir="ltr" style="width:3.4em">${o.unit}</span></div></div>
       <table class="pp">
         <thead><tr><th></th>${P.map(p => `<th>${p.years} سنوات</th>`).join('')}</tr></thead>
         <tbody>
           ${row('السعر قبل الخصم', (p, i) => D('orig' + i, egp(o.price), 6.4), 'orig')}
-          ${row('عرض الإطلاق', (p, i) => D('lau' + i, p.r.launch > 0 ? pct(p.r.launch) : '—', 3.4))}
           ${row('خصم نظام السداد', (p, i) => D('dis' + i, p.r.dis > 0 ? p.r.dis + '%' : '—', 3.4))}
           ${row('السعر بعد الخصم', (p, i) => D('sell' + i, egp(p.selling), 6.4), 'hl')}
           ${row('مقدم التعاقد', (p, i) => `${D('dpp' + i, pct(p.r.dp1 + p.r.dp2), 2.8)} <small>${D('dpa' + i, egp(p.dp), 6.2)}</small>`, 'dp')}
@@ -286,7 +283,7 @@
           ${row('قيمة القسط', (p, i) => D('insa' + i, egp(p.ins[0] ? p.ins[0].amt : 0), 6.4), 'hl')}
         </tbody>
       </table>
-      <div class="pp-note">الخصومات بالتتابع: خصم الإطلاق ثم خصم نظام السداد · الأقساط ربع سنوية · الأسعار بالجنيه المصري ولا تشمل رسوم التسجيل</div>
+      <div class="pp-note">الخصم حسب نظام السداد · الأقساط ربع سنوية · الأسعار بالجنيه المصري ولا تشمل رسوم التسجيل</div>
       <div class="pf pf-dark"><span>ASSL NEW CAIRO <img src="${IMG}arx_dark_bg.png" alt=""></span><span>${pn(n)}</span></div>
     </section>`;
   }
